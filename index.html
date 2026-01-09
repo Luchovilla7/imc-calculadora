@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de IMC - Dark Edition</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React & ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <!-- Babel para JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-in-up {
+            animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Estilo para el fondo oscuro */
+        body {
+            background-color: #020617; /* Slate 950 */
+            color: #f8fafc;
+        }
+
+        .glass-card {
+            background: rgba(15, 23, 42, 0.8); /* Slate 900 con transparencia */
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        input::placeholder {
+            color: #475569;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 relative overflow-y-auto">
+
+    <!-- CONTENEDOR DE IMAGEN DE FONDO -->
+    <div class="fixed inset-0 z-0">
+        <!-- Reemplaza 'TU_URL_DE_IMAGEN' por tu link. La opacidad está en 0.2 (20%) -->
+        <img 
+            src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=2070&auto=format&fit=crop" 
+            alt="background" 
+            class="w-full h-full object-cover opacity-20"
+        />
+        <!-- Degradado para asegurar legibilidad -->
+        <div class="absolute inset-0 bg-gradient-to-b from-slate-950/50 via-slate-950/80 to-slate-950"></div>
+    </div>
+
+    <div id="root" class="w-full max-w-md relative z-10"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const App = () => {
+            const [weight, setWeight] = useState('');
+            const [height, setHeight] = useState('');
+            const [result, setResult] = useState(null);
+
+            const infoTexts = {
+                bajo: "Tu peso está bajo lo recomendado. Esto afecta tu fuerza y resistencia.\n\nInicia con clases semipersonalizadas de Tren Inferior y Circuito Funcional. Movimientos controlados, progresión individual.\n\nEscribinos por WhatsApp para evaluar y crear tu plan nutricional.",
+                normal: "¡Excelente! Estás en el rango ideal. Mantén esta estabilidad trabajando movilidad y fuerza.\n\nAlternancia de Tren Superior, Inferior y Circuitos. Estabilidad + movimiento guiado + flexibilidad.\n\nContáctanos por WhatsApp para optimizar tu rendimiento.",
+                sobrepeso: "Momento de actuar. El sobrepeso afecta articulaciones y sistema cardiovascular. El movimiento es tu solución.\n\nCircuito Funcional + Glúteos. Fortalece core. Dolor = prohibición, movimiento = solución.\n\nEscribinos por WhatsApp. Planes nutricionales y entrenamientos semipersonalizados para ti.",
+                obesidad: "Tu salud requiere atención. El trabajo progresivo puede transformar tu vida.\n\nEvaluación inicial necesaria. Adaptamos el ejercicio a ti. Progresión individual, correcciones permanentes.\n\nUrgente: Contáctanos por WhatsApp para evaluación y plan personalizado."
+            };
+
+            const calculateIMC = (e) => {
+                e.preventDefault();
+                if (weight > 0 && height > 0) {
+                    const heightInMeters = height / 100;
+                    const imc = (weight / (heightInMeters * heightInMeters)).toFixed(1);
+                    
+                    let category = "";
+                    let color = "";
+                    let text = "";
+
+                    if (imc < 18.5) {
+                        category = "Bajo peso";
+                        color = "text-cyan-400 bg-cyan-950/50 border-cyan-800";
+                        text = infoTexts.bajo;
+                    } else if (imc < 25) {
+                        category = "Peso Normal";
+                        color = "text-emerald-400 bg-emerald-950/50 border-emerald-800";
+                        text = infoTexts.normal;
+                    } else if (imc < 30) {
+                        category = "Sobrepeso";
+                        color = "text-amber-400 bg-amber-950/50 border-amber-800";
+                        text = infoTexts.sobrepeso;
+                    } else {
+                        category = "Obesidad";
+                        color = "text-rose-400 bg-rose-950/50 border-rose-800";
+                        text = infoTexts.obesidad;
+                    }
+
+                    setResult({ imc, category, color, text });
+                }
+            };
+
+            const shareWhatsApp = () => {
+                const message = `¡Hola! He usado la Calculadora IMC y mi resultado es ${result.imc} (${result.category}).`;
+                window.open(`https://wa.me/5493751233745?text=${encodeURIComponent(message)}`, '_blank');
+            };
+
+            useEffect(() => {
+                if (result) {
+                    const element = document.querySelector('.animate-fade-in-up.mt-10');
+                    if (element) {
+                        element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                }
+            }, [result]);
+
+            return (
+                <div class="glass-card rounded-[2.5rem] shadow-2xl p-8 animate-fade-in-up">
+                    <div class="flex items-center gap-4 mb-10">
+                        <div class="bg-indigo-500 p-3 rounded-2xl shadow-lg shadow-indigo-500/20">
+                            <i data-lucide="activity" class="text-white w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-2xl font-bold text-white leading-none">Fitness App</h1>
+                            <p class="text-slate-400 text-sm mt-1">Calculadora de IMC</p>
+                        </div>
+                    </div>
+
+                    <form onSubmit={calculateIMC} class="space-y-6">
+                        <div class="space-y-2">
+                            <label class="text-xs font-bold text-indigo-400 uppercase tracking-widest ml-1">Peso Corporal (kg)</label>
+                            <input 
+                                type="number" 
+                                step="0.1"
+                                value={weight}
+                                onChange={(e) => setWeight(e.target.value)}
+                                class="w-full bg-slate-800/50 border border-slate-700 text-white px-5 py-4 rounded-2xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all text-lg"
+                                placeholder="00.0"
+                                required
+                            />
+                        </div>
+
+                        <div class="space-y-2">
+                            <label class="text-xs font-bold text-indigo-400 uppercase tracking-widest ml-1">Estatura (cm)</label>
+                            <input 
+                                type="number" 
+                                value={height}
+                                onChange={(e) => setHeight(e.target.value)}
+                                class="w-full bg-slate-800/50 border border-slate-700 text-white px-5 py-4 rounded-2xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all text-lg"
+                                placeholder="170"
+                                required
+                            />
+                        </div>
+
+                        <button 
+                            type="submit"
+                            class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-black py-4 rounded-2xl shadow-xl shadow-indigo-600/20 transition-all active:scale-[0.98] flex items-center justify-center gap-2 text-lg uppercase tracking-tighter"
+                        >
+                            Obtener Resultado
+                        </button>
+                    </form>
+
+                    {result && (
+                        <div class="mt-10 animate-fade-in-up">
+                            <div class={`text-center p-6 rounded-3xl border ${result.color} mb-6`}>
+                                <p class="text-xs font-bold uppercase tracking-widest opacity-80">Tu Índice de Masa Corporal</p>
+                                <h2 class="text-5xl font-black my-2">{result.imc}</h2>
+                                <p class="text-xl font-bold">{result.category}</p>
+                            </div>
+                            
+                            <div class="bg-slate-800/30 p-5 rounded-2xl border border-slate-700/50 mb-6">
+                                <p class="text-slate-300 text-sm leading-relaxed text-center">
+                                    {result.text}
+                                </p>
+                            </div>
+
+                            <button 
+                                onClick={shareWhatsApp}
+                                class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-4 rounded-2xl shadow-lg flex items-center justify-center gap-3 transition-all active:scale-[0.98]"
+                            >
+                                <i data-lucide="message-square" class="w-5 h-5"></i>
+                                Consultar por WhatsApp
+                            </button>
+                        </div>
+                    )}
+                    
+                    <p class="text-center text-slate-500 text-[10px] mt-8 uppercase tracking-widest">
+                        © GIMNASIO FUNCIONAL TRAINING 
+                    </p>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+
+        // Refrescar iconos tras renderizado
+        setInterval(() => lucide.createIcons(), 500);
+    </script>
+</body>
+</html>
